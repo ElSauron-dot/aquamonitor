@@ -396,7 +396,7 @@
 <header>
   <div class="logo">
     <div class="logo-dot" id="logoDot"></div>
-    <span>AquaMonitor</span>
+    <span style="text-transform: none;">AQUAMONITOR</span>
     <span class="logo-credits">Özkan Efe · Bekir Berat · Kaan</span>
   </div>
   <button class="connect-btn" id="connectBtn" onclick="toggleConnect()">Bağlan / HC06</button>
@@ -427,13 +427,6 @@
       <div class="last-update" id="upd-ph">Güncellenmedi</div>
     </div>
 
-    <div class="sensor-card" id="card-bar">
-      <div class="sensor-name">Basınç</div>
-      <div class="sensor-value" id="val-bar">—</div>
-      <div class="sensor-unit">bar &nbsp;·&nbsp; Hat Basıncı</div>
-      <div class="last-update" id="upd-bar">Güncellenmedi</div>
-    </div>
-
     <div class="sensor-card" id="card-bulanik">
       <div class="sensor-name">Bulanıklık</div>
       <div class="sensor-value" id="val-bulanik">—</div>
@@ -449,6 +442,16 @@
       </div>
       <div class="sensor-unit">Seviye Sensörü</div>
       <div class="last-update" id="upd-seviye">Güncellenmedi</div>
+    </div>
+
+    <div class="sensor-card status-card" id="card-elektrik">
+      <div class="sensor-name">Elektrik</div>
+      <div class="status-pill" id="val-elektrik">
+        <span class="status-dot" id="dot-elektrik"></span>
+        <span id="text-elektrik">Bekleniyor</span>
+      </div>
+      <div class="sensor-unit">D12 Algılama</div>
+      <div class="last-update" id="upd-elektrik">Güncellenmedi</div>
     </div>
 
   </div>
@@ -600,7 +603,7 @@ function handleData(event) {
 function parseData(raw) {
   addLog('recv', `[RX] ${raw}`);
 
-  // Sensör formatı: TDS:xxx,PH:x.xx,BAR:x.xx,BULANIK:xxx
+  // Sensör formatı: TDS:xxx,PH:x.xx,BULANIK:xxx
   if (raw.startsWith('TDS:')) {
     const parts = {};
     raw.split(',').forEach(p => {
@@ -610,7 +613,6 @@ function parseData(raw) {
 
     if (!isNaN(parts.TDS))     updateCard('tds',     parts.TDS,     v => v > 500 ? 'warn' : 'ok');
     if (!isNaN(parts.PH))      updateCard('ph',      parts.PH,      v => (v < 6.5 || v > 8.5) ? 'warn' : 'ok');
-    if (!isNaN(parts.BAR))     updateCard('bar',     parts.BAR,     v => v > 1.0 ? 'warn' : 'ok');
     if (!isNaN(parts.BULANIK)) updateCard('bulanik', parts.BULANIK, v => v > 100 ? 'warn' : 'ok');
   }
 
@@ -631,15 +633,20 @@ function parseData(raw) {
   // Seviye sensörü: SEVIYE:ACIK (su var/dolu) veya SEVIYE:KAPALI (su yok)
   if (raw.startsWith('SEVIYE:')) {
     const s = raw.split(':')[1];
-    updateLevelStatus(s);
+    updateStatusCard('seviye', s);
+  }
+
+  // Elektrik algılama (D12): ELEKTRIK:ACIK / ELEKTRIK:KAPALI
+  if (raw.startsWith('ELEKTRIK:')) {
+    const s = raw.split(':')[1];
+    updateStatusCard('elektrik', s);
   }
 }
 
-function updateLevelStatus(state) {
-  const pill = document.getElementById('val-seviye');
-  const dot  = document.getElementById('dot-seviye');
-  const txt  = document.getElementById('text-seviye');
-  const upd  = document.getElementById('upd-seviye');
+function updateStatusCard(id, state) {
+  const pill = document.getElementById(`val-${id}`);
+  const txt  = document.getElementById(`text-${id}`);
+  const upd  = document.getElementById(`upd-${id}`);
 
   const active = state === 'ACIK';
   pill.classList.remove('active', 'inactive');
