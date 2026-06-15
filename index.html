@@ -489,7 +489,7 @@
   <div class="log-section">
     <div class="section-label">İletişim Kaydı</div>
     <div class="log-box" id="logBox">
-      <div class="log-line sys">[SYS] AquaMonitor hazır. HC06 ile bağlanmak için "Bağlan" butonuna tıkla.</div>
+      <div class="log-line sys">[SYS] AquaMonitor hazır. HC06'yı önce bilgisayar/telefon Bluetooth ayarlarından eşleştir, sonra "Bağlan" butonuna tıklayıp HC06'nın seri portunu seç.</div>
     </div>
   </div>
 
@@ -499,20 +499,19 @@
 
 <script>
 // ─────────────────────────────────────────────
-// WEB BLUETOOTH + HC06 ENTEGRASYONU
-// HC06 = SPP → Web Bluetooth Serial port profile
-// Servis UUID: 0x1101 (SPP)
+// WEB SERIAL API + HC06 ENTEGRASYONU
+// HC06 klasik Bluetooth (SPP) modülüdür, BLE değildir.
+// Bu yüzden Web Bluetooth çalışmaz. Web Serial API ile
+// HC06'yı işletim sisteminde eşleştirip oluşan COM/seri
+// porta bağlanıyoruz (Chrome/Edge gereklidir).
 // ─────────────────────────────────────────────
 
-let btDevice    = null;
-let btServer    = null;
-let btChar      = null;  // RX/TX karakteristiği
-let isConnected = false;
+let serialPort   = null;
+let reader        = null;
+let writer        = null;
+let readLoopAbort = false;
+let isConnected   = false;
 let receiveBuffer = '';
-
-// HC06 (SPP) için UUID'ler
-const SPP_SERVICE_UUID     = '00001101-0000-1000-8000-00805f9b34fb';
-const SPP_CHAR_UUID        = '00001101-0000-1000-8000-00805f9b34fb';
 
 // Komut durumları
 const cmdState = { 'btn-kirli': false, 'btn-elektrik': false, 'btn-depo': false };
@@ -520,84 +519,92 @@ const cmdState = { 'btn-kirli': false, 'btn-elektrik': false, 'btn-depo': false 
 // ─── BAĞLANTI ───
 async function toggleConnect() {
   if (isConnected) {
-    disconnect();
+    await disconnect();
   } else {
-    await connectBluetooth();
+    await connectSerial();
   }
 }
 
-async function connectBluetooth() {
-  if (!navigator.bluetooth) {
-    setStatus('error', 'Tarayıcı Web Bluetooth desteklemiyor. Chrome/Edge kullan.');
-    addLog('warn', '[BT] Web Bluetooth API bulunamadı.');
+async function connectSerial() {
+  if (!('serial' in navigator)) {
+    setStatus('error', 'Tarayıcı Web Serial desteklemiyor. Chrome/Edge kullan.');
+    addLog('warn', '[SERIAL] Web Serial API bulunamadı.');
     return;
   }
 
-  addLog('sys', '[BT] Cihaz aranıyor...');
+  addLog('sys', '[SERIAL] Port seçimi açılıyor... (HC06\'yı önce işletim sisteminde eşleştir)');
 
   try {
-    btDevice = await navigator.bluetooth.requestDevice({
-      filters: [
-        { name: 'HC-06' },
-        { name: 'HC06' }
-      ],
-      optionalServices: [SPP_SERVICE_UUID]
-    });
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: 9600 });
 
-    addLog('sys', `[BT] Seçildi: ${btDevice.name}`);
-    btDevice.addEventListener('gattserverdisconnected', onDisconnected);
-
-    btServer = await btDevice.gatt.connect();
-    addLog('sys', '[BT] GATT sunucusuna bağlanıldı.');
-
-    const service = await btServer.getPrimaryService(SPP_SERVICE_UUID);
-    btChar = await service.getCharacteristic(SPP_CHAR_UUID);
-
-    // Bildirim aç
-    await btChar.startNotifications();
-    btChar.addEventListener('characteristicvaluechanged', handleData);
+    writer = serialPort.writable.getWriter();
 
     isConnected = true;
-    setStatus('live', `${btDevice.name} — Bağlı`);
+    readLoopAbort = false;
+    setStatus('live', 'HC06 — Seri Port Bağlı');
     document.getElementById('connectBtn').textContent = 'Bağlantıyı Kes';
     document.getElementById('connectBtn').classList.add('connected');
-    addLog('send', `[BT] Bağlantı kuruldu → ${btDevice.name}`);
+    addLog('send', '[SERIAL] Bağlantı kuruldu (9600 baud).');
+
+    readLoop();
 
   } catch(e) {
-    addLog('warn', `[BT] Hata: ${e.message}`);
+    addLog('warn', `[SERIAL] Hata: ${e.message}`);
     setStatus('error', `Bağlantı başarısız: ${e.message}`);
   }
 }
 
-function disconnect() {
-  if (btDevice && btDevice.gatt.connected) {
-    btDevice.gatt.disconnect();
+async function readLoop() {
+  const decoder = new TextDecoder('utf-8');
+  reader = serialPort.readable.getReader();
+
+  try {
+    while (!readLoopAbort) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) {
+        receiveBuffer += decoder.decode(value);
+        let newlineIdx;
+        while ((newlineIdx = receiveBuffer.indexOf('\n')) !== -1) {
+          const line = receiveBuffer.slice(0, newlineIdx).trim();
+          receiveBuffer = receiveBuffer.slice(newlineIdx + 1);
+          if (line.length > 0) parseData(line);
+        }
+      }
+    }
+  } catch(e) {
+    addLog('warn', `[SERIAL] Okuma hatası: ${e.message}`);
+  } finally {
+    try { reader.releaseLock(); } catch(_) {}
   }
-  onDisconnected();
 }
 
-function onDisconnected() {
+async function disconnect() {
+  readLoopAbort = true;
+
+  try {
+    if (reader) {
+      await reader.cancel();
+      reader = null;
+    }
+    if (writer) {
+      await writer.close();
+      writer = null;
+    }
+    if (serialPort) {
+      await serialPort.close();
+      serialPort = null;
+    }
+  } catch(e) {
+    addLog('warn', `[SERIAL] Kapatma hatası: ${e.message}`);
+  }
+
   isConnected = false;
-  btDevice = null; btServer = null; btChar = null;
   document.getElementById('connectBtn').textContent = 'Bağlan / HC06';
   document.getElementById('connectBtn').classList.remove('connected');
   setStatus('', 'Bağlantı kesildi.');
-  addLog('warn', '[BT] Bağlantı sonlandırıldı.');
-}
-
-// ─── VERİ AL ───
-function handleData(event) {
-  const decoder = new TextDecoder('utf-8');
-  const chunk = decoder.decode(event.target.value);
-  receiveBuffer += chunk;
-
-  // Satır satır işle
-  let newlineIdx;
-  while ((newlineIdx = receiveBuffer.indexOf('\n')) !== -1) {
-    const line = receiveBuffer.slice(0, newlineIdx).trim();
-    receiveBuffer = receiveBuffer.slice(newlineIdx + 1);
-    if (line.length > 0) parseData(line);
-  }
+  addLog('warn', '[SERIAL] Bağlantı sonlandırıldı.');
 }
 
 function parseData(raw) {
@@ -678,13 +685,13 @@ function updateCmdState(btnId, stId, state) {
 
 // ─── KOMUT GÖNDER ───
 async function sendCommand(cmd, btnId) {
-  if (!isConnected || !btChar) {
+  if (!isConnected || !writer) {
     addLog('warn', `[TX] Bağlantı yok — "${cmd}" gönderilemedi.`);
     return;
   }
   try {
     const encoder = new TextEncoder();
-    await btChar.writeValue(encoder.encode(cmd + '\n'));
+    await writer.write(encoder.encode(cmd + '\n'));
     addLog('send', `[TX] Gönderildi → ${cmd}`);
   } catch(e) {
     addLog('warn', `[TX] Gönderme hatası: ${e.message}`);
