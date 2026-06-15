@@ -54,7 +54,19 @@
     text-transform: uppercase;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
+  }
+
+  .logo-credits {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: none;
+    border-left: 1px solid var(--border);
+    padding-left: 10px;
   }
   .logo-dot {
     width: 9px; height: 9px;
@@ -192,6 +204,45 @@
     margin-top: 4px;
   }
 
+  /* ── STATUS CARD (Su Seviye Sensörü) ── */
+  .status-card { display: flex; flex-direction: column; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 6px 0;
+  }
+
+  .status-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  .status-pill.active {
+    color: var(--accent2);
+  }
+  .status-pill.active .status-dot {
+    background: var(--accent2);
+    box-shadow: 0 0 10px var(--accent2);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .status-pill.inactive {
+    color: var(--ok);
+  }
+  .status-pill.inactive .status-dot {
+    background: var(--border);
+  }
+
   /* ── LAST UPDATE ── */
   .last-update {
     font-family: 'Share Tech Mono', monospace;
@@ -300,6 +351,12 @@
       gap: 10px;
     }
     .logo { font-size: 0.9rem; }
+    .logo-credits {
+      border-left: none;
+      padding-left: 0;
+      width: 100%;
+      font-size: 0.62rem;
+    }
     .connect-btn {
       font-size: 0.72rem;
       padding: 8px 14px;
@@ -339,7 +396,8 @@
 <header>
   <div class="logo">
     <div class="logo-dot" id="logoDot"></div>
-    AquaMonitor
+    <span>AquaMonitor</span>
+    <span class="logo-credits">Özkan Efe · Bekir Berat · Kaan</span>
   </div>
   <button class="connect-btn" id="connectBtn" onclick="toggleConnect()">Bağlan / HC06</button>
 </header>
@@ -381,6 +439,16 @@
       <div class="sensor-value" id="val-bulanik">—</div>
       <div class="sensor-unit">NTU &nbsp;·&nbsp; Berraklık</div>
       <div class="last-update" id="upd-bulanik">Güncellenmedi</div>
+    </div>
+
+    <div class="sensor-card status-card" id="card-seviye">
+      <div class="sensor-name">Kirli Su Deposu</div>
+      <div class="status-pill" id="val-seviye">
+        <span class="status-dot" id="dot-seviye"></span>
+        <span id="text-seviye">Bekleniyor</span>
+      </div>
+      <div class="sensor-unit">Seviye Sensörü</div>
+      <div class="last-update" id="upd-seviye">Güncellenmedi</div>
     </div>
 
   </div>
@@ -559,6 +627,25 @@ function parseData(raw) {
     const s = raw.split(':')[1];
     updateCmdState('btn-depo', 'st-depo', s);
   }
+
+  // Seviye sensörü: SEVIYE:ACIK (su var/dolu) veya SEVIYE:KAPALI (su yok)
+  if (raw.startsWith('SEVIYE:')) {
+    const s = raw.split(':')[1];
+    updateLevelStatus(s);
+  }
+}
+
+function updateLevelStatus(state) {
+  const pill = document.getElementById('val-seviye');
+  const dot  = document.getElementById('dot-seviye');
+  const txt  = document.getElementById('text-seviye');
+  const upd  = document.getElementById('upd-seviye');
+
+  const active = state === 'ACIK';
+  pill.classList.remove('active', 'inactive');
+  pill.classList.add(active ? 'active' : 'inactive');
+  txt.textContent = active ? 'AÇIK' : 'KAPALI';
+  upd.textContent = 'Son: ' + new Date().toLocaleTimeString('tr-TR');
 }
 
 function updateCard(id, value, colorFn) {
@@ -618,4 +705,4 @@ function addLog(type, msg) {
 }
 </script>
 </body>
-</html>c
+</html>
