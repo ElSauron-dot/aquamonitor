@@ -1,722 +1,147 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Su Kalite İzleme — TechnoGuy</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Share+Tech+Mono&display=swap');
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Su Kalite ve Otomasyon Kontrol Paneli</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1e272e; color: #d2dae2; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: #2c3e50; padding: 30px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.5); }
+        h1 { text-align: center; color: #0fbcf9; margin-bottom: 5px; }
+        .status { text-align: center; margin-bottom: 20px; font-weight: bold; color: #ff3f34; }
+        .btn-connect { background-color: #0fbcf9; color: #1e272e; width: 100%; padding: 15px; font-size: 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 30px; transition: 0.3s; }
+        .btn-connect:hover { background-color: #4bcffa; }
+        
+        .sensor-panel { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 30px; }
+        .sensor-card { background: #3c40c6; padding: 20px; border-radius: 10px; width: 33%; text-align: center; }
+        .sensor-card h3 { margin: 0 0 10px 0; color: #d2dae2; font-size: 16px; }
+        .sensor-value { font-size: 28px; font-weight: bold; color: #0fbcf9; }
 
-  :root {
-    --bg:        #ffffff;
-    --surface:   #fff5f5;
-    --border:    #ffd6d6;
-    --accent:    #e02020;   /* kırmızı - vurgu */
-    --accent2:   #b30000;   /* koyu kırmızı */
-    --warn:      #ff4d4d;   /* açık kırmızı (uyarı) */
-    --ok:        #b30000;   /* koyu kırmızı (normal/bağlı) */
-    --text:      #3a0a0a;
-    --muted:     #b88a8a;
-    --white:     #1a0000;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Orbitron', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* ── HEADER ── */
-  header {
-    padding: 22px 36px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(8px);
-    z-index: 100;
-  }
-
-  .logo {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .logo-credits {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.7rem;
-    font-weight: 400;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-    text-transform: none;
-    border-left: 1px solid var(--border);
-    padding-left: 10px;
-  }
-  .logo-dot {
-    width: 9px; height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%,100% { opacity: 1; transform: scale(1); }
-    50%      { opacity: 0.4; transform: scale(0.7); }
-  }
-
-  .connect-btn {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.78rem;
-    padding: 9px 20px;
-    border-radius: 6px;
-    border: 1px solid var(--accent);
-    background: transparent;
-    color: var(--accent);
-    cursor: pointer;
-    letter-spacing: 0.06em;
-    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-  }
-  .connect-btn:hover {
-    background: var(--accent);
-    color: var(--bg);
-    box-shadow: 0 0 18px rgba(224,32,32,0.25);
-  }
-  .connect-btn.connected {
-    border-color: var(--ok);
-    color: var(--ok);
-  }
-  .connect-btn.connected:hover {
-    background: var(--ok);
-    color: var(--bg);
-  }
-
-  /* ── STATUS BAR ── */
-  .status-bar {
-    padding: 8px 36px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .status-bar .indicator {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--muted);
-    flex-shrink: 0;
-    transition: background 0.3s;
-  }
-  .status-bar.live .indicator { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
-  .status-bar.live { color: var(--ok); }
-  .status-bar.error .indicator { background: var(--warn); }
-  .status-bar.error { color: var(--warn); }
-
-  /* ── MAIN ── */
-  main {
-    flex: 1;
-    padding: 40px 36px;
-    max-width: 1100px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  /* ── SECTION LABEL ── */
-  .section-label {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.68rem;
-    color: var(--muted);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-    padding-left: 2px;
-  }
-
-  /* ── SENSOR GRID ── */
-  .sensor-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 18px;
-    margin-bottom: 48px;
-  }
-
-  .sensor-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px 22px 20px;
-    position: relative;
-    overflow: hidden;
-    transition: border-color 0.3s;
-  }
-  .sensor-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent2), var(--accent));
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-  .sensor-card.updated::before { opacity: 1; }
-
-  .sensor-name {
-    font-size: 0.72rem;
-    color: var(--muted);
-    font-family: 'Share Tech Mono', monospace;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-
-  .sensor-value {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 2.6rem;
-    font-weight: 700;
-    color: var(--white);
-    line-height: 1;
-    transition: color 0.3s;
-  }
-  .sensor-value.warn { color: var(--warn); }
-  .sensor-value.ok   { color: var(--ok); }
-
-  .sensor-unit {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-top: 4px;
-  }
-
-  /* ── STATUS CARD (Su Seviye Sensörü) ── */
-  .status-card { display: flex; flex-direction: column; }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--muted);
-    padding: 6px 0;
-  }
-
-  .status-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--muted);
-    flex-shrink: 0;
-    transition: background 0.3s, box-shadow 0.3s;
-  }
-
-  .status-pill.active {
-    color: var(--accent2);
-  }
-  .status-pill.active .status-dot {
-    background: var(--accent2);
-    box-shadow: 0 0 10px var(--accent2);
-    animation: pulse 1.5s ease-in-out infinite;
-  }
-
-  .status-pill.inactive {
-    color: var(--ok);
-  }
-  .status-pill.inactive .status-dot {
-    background: var(--border);
-  }
-
-  /* ── LAST UPDATE ── */
-  .last-update {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.65rem;
-    color: var(--muted);
-    margin-top: 8px;
-  }
-
-  /* ── COMMAND PANEL ── */
-  .command-section {
-    margin-bottom: 48px;
-  }
-
-  .command-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-  }
-
-  .cmd-btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 22px 20px;
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 0.2s, background 0.2s, transform 0.1s;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    position: relative;
-    overflow: hidden;
-  }
-  .cmd-btn:hover {
-    border-color: var(--accent);
-    background: rgba(224,32,32,0.06);
-    transform: translateY(-1px);
-  }
-  .cmd-btn:active { transform: translateY(0); }
-  .cmd-btn.active { border-color: var(--ok); background: rgba(179,0,0,0.08); }
-
-  .cmd-icon {
-    font-size: 1.5rem;
-    line-height: 1;
-  }
-  .cmd-label {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--white);
-  }
-  .cmd-desc {
-    font-size: 0.73rem;
-    color: var(--muted);
-    line-height: 1.4;
-  }
-  .cmd-status {
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.65rem;
-    color: var(--muted);
-    margin-top: 4px;
-    letter-spacing: 0.06em;
-  }
-  .cmd-btn.active .cmd-status { color: var(--ok); }
-
-  /* ── LOG ── */
-  .log-section { margin-bottom: 48px; }
-
-  .log-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 18px;
-    height: 160px;
-    overflow-y: auto;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.72rem;
-    line-height: 1.7;
-  }
-  .log-box::-webkit-scrollbar { width: 4px; }
-  .log-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-
-  .log-line { color: var(--muted); }
-  .log-line.recv { color: var(--accent); }
-  .log-line.send { color: var(--ok); }
-  .log-line.warn { color: var(--warn); }
-  .log-line.sys  { color: #b8895a; }
-
-  /* ── FOOTER ── */
-  footer {
-    padding: 20px 36px;
-    border-top: 1px solid var(--border);
-    text-align: center;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--muted);
-    letter-spacing: 0.05em;
-  }
-  footer span { color: var(--accent); }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 600px) {
-    header {
-      padding: 14px 16px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .logo { font-size: 0.9rem; }
-    .logo-credits {
-      border-left: none;
-      padding-left: 0;
-      width: 100%;
-      font-size: 0.62rem;
-    }
-    .connect-btn {
-      font-size: 0.72rem;
-      padding: 8px 14px;
-      width: 100%;
-    }
-    main   { padding: 22px 16px; }
-    .status-bar { padding: 8px 16px; font-size: 0.68rem; }
-    footer { padding: 16px 16px; }
-
-    .sensor-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .sensor-card { padding: 18px 16px 14px; }
-    .sensor-value { font-size: 1.9rem; }
-    .sensor-name { font-size: 0.65rem; }
-    .sensor-unit { font-size: 0.72rem; }
-
-    .command-grid {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    .cmd-btn { padding: 18px 16px; }
-
-    .log-box { height: 130px; font-size: 0.68rem; }
-    .section-label { font-size: 0.62rem; }
-  }
-
-  @media (max-width: 380px) {
-    .sensor-grid { grid-template-columns: 1fr; }
-  }
-
-</style>
+        .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .control-group { background: #485460; padding: 20px; border-radius: 10px; text-align: center; }
+        .control-group h3 { margin-top: 0; color: #0fbcf9; }
+        .btn-action { padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin: 5px; font-size: 14px; width: 40%; transition: 0.2s; }
+        .btn-on { background-color: #05c46b; color: white; }
+        .btn-off { background-color: #ff3f34; color: white; }
+        .btn-action:hover { opacity: 0.8; transform: scale(1.05); }
+    </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <div class="logo-dot" id="logoDot"></div>
-    <span style="text-transform: none;">AQUAMONITOR</span>
-    <span class="logo-credits">Özkan Efe · Bekir Berat · Kaan</span>
-  </div>
-  <button class="connect-btn" id="connectBtn" onclick="toggleConnect()">Bağlan / HC06</button>
-</header>
+<div class="container">
+    <h1>Sistem Kontrol Arayüzü - Özkan Efe, Bekir Berat, Kaan</h1>
+    <div id="status" class="status">Durum: Bağlı Değil</div>
+    
+    <button class="btn-connect" onclick="connectSerial()">Bluetooth / Seri Port Bağlan</button>
 
-<div class="status-bar" id="statusBar">
-  <div class="indicator"></div>
-  <span id="statusText">Bağlantı bekleniyor...</span>
+    <div class="sensor-panel">
+        <div class="sensor-card">
+            <h3>TDS Değeri (A0)</h3>
+            <div class="sensor-value" id="val-tds">0</div>
+        </div>
+        <div class="sensor-card">
+            <h3>Bulanıklık (A3)</h3>
+            <div class="sensor-value" id="val-turb">0</div>
+        </div>
+        <div class="sensor-card">
+            <h3>Su Seviyesi (D4)</h3>
+            <div class="sensor-value" id="val-level">Bekleniyor</div>
+        </div>
+    </div>
+
+    <div class="control-grid">
+        <div class="control-group">
+            <h3>1. Su Motoru (D8)</h3>
+            <button class="btn-action btn-on" onclick="sendCommand('A')">AÇ</button>
+            <button class="btn-action btn-off" onclick="sendCommand('B')">KAPAT</button>
+        </div>
+        <div class="control-group">
+            <h3>2. Su Motoru (D7)</h3>
+            <button class="btn-action btn-on" onclick="sendCommand('C')">AÇ</button>
+            <button class="btn-action btn-off" onclick="sendCommand('D')">KAPAT</button>
+        </div>
+        <div class="control-group">
+            <h3>Servo 1 (D9)</h3>
+            <button class="btn-action btn-on" onclick="sendCommand('E')">AÇ</button>
+            <button class="btn-action btn-off" onclick="sendCommand('F')">KAPAT</button>
+        </div>
+        <div class="control-group">
+            <h3>Servo 2 (D10)</h3>
+            <button class="btn-action btn-on" onclick="sendCommand('G')">AÇ</button>
+            <button class="btn-action btn-off" onclick="sendCommand('H')">KAPAT</button>
+        </div>
+    </div>
 </div>
 
-<main>
-
-  <!-- SENSOR READINGS -->
-  <div class="section-label">Sensör Verileri</div>
-  <div class="sensor-grid">
-
-    <div class="sensor-card" id="card-tds">
-      <div class="sensor-name">TDS</div>
-      <div class="sensor-value" id="val-tds">—</div>
-      <div class="sensor-unit">ppm &nbsp;·&nbsp; Çözünmüş Katı</div>
-      <div class="last-update" id="upd-tds">Güncellenmedi</div>
-    </div>
-
-    <div class="sensor-card" id="card-ph">
-      <div class="sensor-name">pH</div>
-      <div class="sensor-value" id="val-ph">—</div>
-      <div class="sensor-unit">0–14 &nbsp;·&nbsp; Asit / Baz</div>
-      <div class="last-update" id="upd-ph">Güncellenmedi</div>
-    </div>
-
-    <div class="sensor-card" id="card-bulanik">
-      <div class="sensor-name">Bulanıklık</div>
-      <div class="sensor-value" id="val-bulanik">—</div>
-      <div class="sensor-unit">NTU &nbsp;·&nbsp; Berraklık</div>
-      <div class="last-update" id="upd-bulanik">Güncellenmedi</div>
-    </div>
-
-    <div class="sensor-card status-card" id="card-seviye">
-      <div class="sensor-name">Kirli Su Deposu</div>
-      <div class="status-pill" id="val-seviye">
-        <span class="status-dot" id="dot-seviye"></span>
-        <span id="text-seviye">Bekleniyor</span>
-      </div>
-      <div class="sensor-unit">Seviye Sensörü</div>
-      <div class="last-update" id="upd-seviye">Güncellenmedi</div>
-    </div>
-
-    <div class="sensor-card status-card" id="card-elektrik">
-      <div class="sensor-name">Elektrik</div>
-      <div class="status-pill" id="val-elektrik">
-        <span class="status-dot" id="dot-elektrik"></span>
-        <span id="text-elektrik">Bekleniyor</span>
-      </div>
-      <div class="sensor-unit">D12 Algılama</div>
-      <div class="last-update" id="upd-elektrik">Güncellenmedi</div>
-    </div>
-
-  </div>
-
-  <!-- COMMANDS -->
-  <div class="command-section">
-    <div class="section-label">Komut Gönder</div>
-    <div class="command-grid">
-
-      <button class="cmd-btn" id="btn-kirli" onclick="sendCommand('Kirli Su', 'btn-kirli')">
-        <div class="cmd-icon">🚰</div>
-        <div class="cmd-label">Kirli Su</div>
-        <div class="cmd-desc">Servo1 — Kirli su yönlendirme vanası</div>
-        <div class="cmd-status" id="st-kirli">— KAPALI</div>
-      </button>
-
-      <button class="cmd-btn" id="btn-elektrik" onclick="sendCommand('Elektrik', 'btn-elektrik')">
-        <div class="cmd-icon">⚡</div>
-        <div class="cmd-label">Elektrik</div>
-        <div class="cmd-desc">Servo2 — Elektrik kontrol kolu</div>
-        <div class="cmd-status" id="st-elektrik">— KAPALI</div>
-      </button>
-
-      <button class="cmd-btn" id="btn-depo" onclick="sendCommand('Depo', 'btn-depo')">
-        <div class="cmd-icon">🏗️</div>
-        <div class="cmd-label">Depo</div>
-        <div class="cmd-desc">Su Motoru — Depo dolum pompası</div>
-        <div class="cmd-status" id="st-depo">— KAPALI</div>
-      </button>
-
-    </div>
-  </div>
-
-  <!-- LOG -->
-  <div class="log-section">
-    <div class="section-label">İletişim Kaydı</div>
-    <div class="log-box" id="logBox">
-      <div class="log-line sys">[SYS] AquaMonitor hazır. HC06'yı önce bilgisayar/telefon Bluetooth ayarlarından eşleştir, sonra "Bağlan" butonuna tıklayıp HC06'nın seri portunu seç.</div>
-    </div>
-  </div>
-
-</main>
-
-<footer>Developed by <span>TechnoGuy</span></footer>
-
 <script>
-// ─────────────────────────────────────────────
-// WEB SERIAL API + HC06 ENTEGRASYONU
-// HC06 klasik Bluetooth (SPP) modülüdür, BLE değildir.
-// Bu yüzden Web Bluetooth çalışmaz. Web Serial API ile
-// HC06'yı işletim sisteminde eşleştirip oluşan COM/seri
-// porta bağlanıyoruz (Chrome/Edge gereklidir).
-// ─────────────────────────────────────────────
+    let port, writer, reader;
 
-let serialPort   = null;
-let reader        = null;
-let writer        = null;
-let readLoopAbort = false;
-let isConnected   = false;
-let receiveBuffer = '';
-
-// Komut durumları
-const cmdState = { 'btn-kirli': false, 'btn-elektrik': false, 'btn-depo': false };
-
-// ─── BAĞLANTI ───
-async function toggleConnect() {
-  if (isConnected) {
-    await disconnect();
-  } else {
-    await connectSerial();
-  }
-}
-
-async function connectSerial() {
-  if (!('serial' in navigator)) {
-    setStatus('error', 'Tarayıcı Web Serial desteklemiyor. Chrome/Edge kullan.');
-    addLog('warn', '[SERIAL] Web Serial API bulunamadı.');
-    return;
-  }
-
-  addLog('sys', '[SERIAL] Port seçimi açılıyor... (HC06\'yı önce işletim sisteminde eşleştir)');
-
-  try {
-    serialPort = await navigator.serial.requestPort();
-    await serialPort.open({ baudRate: 9600 });
-
-    writer = serialPort.writable.getWriter();
-
-    isConnected = true;
-    readLoopAbort = false;
-    setStatus('live', 'HC06 — Seri Port Bağlı');
-    document.getElementById('connectBtn').textContent = 'Bağlantıyı Kes';
-    document.getElementById('connectBtn').classList.add('connected');
-    addLog('send', '[SERIAL] Bağlantı kuruldu (9600 baud).');
-
-    readLoop();
-
-  } catch(e) {
-    addLog('warn', `[SERIAL] Hata: ${e.message}`);
-    setStatus('error', `Bağlantı başarısız: ${e.message}`);
-  }
-}
-
-async function readLoop() {
-  const decoder = new TextDecoder('utf-8');
-  reader = serialPort.readable.getReader();
-
-  try {
-    while (!readLoopAbort) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (value) {
-        receiveBuffer += decoder.decode(value);
-        let newlineIdx;
-        while ((newlineIdx = receiveBuffer.indexOf('\n')) !== -1) {
-          const line = receiveBuffer.slice(0, newlineIdx).trim();
-          receiveBuffer = receiveBuffer.slice(newlineIdx + 1);
-          if (line.length > 0) parseData(line);
+    async function connectSerial() {
+        try {
+            port = await navigator.serial.requestPort();
+            await port.open({ baudRate: 9600 });
+            
+            document.getElementById('status').innerText = "Durum: Başarıyla Bağlandı";
+            document.getElementById('status').style.color = "#05c46b";
+            
+            writer = port.writable.getWriter();
+            readLoop();
+        } catch (err) {
+            console.error("Bağlantı Hatası:", err);
+            alert("Bağlantı kurulamadı. Lütfen HC-06'nın eşleştirildiğinden emin olun.");
         }
-      }
     }
-  } catch(e) {
-    addLog('warn', `[SERIAL] Okuma hatası: ${e.message}`);
-  } finally {
-    try { reader.releaseLock(); } catch(_) {}
-  }
-}
 
-async function disconnect() {
-  readLoopAbort = true;
-
-  try {
-    if (reader) {
-      await reader.cancel();
-      reader = null;
+    async function sendCommand(cmd) {
+        if (!writer) {
+            alert("Lütfen önce Bluetooth bağlantısını sağlayın!");
+            return;
+        }
+        const data = new TextEncoder().encode(cmd);
+        await writer.write(data);
     }
-    if (writer) {
-      await writer.close();
-      writer = null;
+
+    async function readLoop() {
+        while (port.readable) {
+            reader = port.readable.getReader();
+            try {
+                let buffer = "";
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    
+                    // Gelen baytları stringe çevir
+                    buffer += new TextDecoder().decode(value);
+                    
+                    // Satır sonu karakterine (\n) göre böl
+                    let lines = buffer.split('\n');
+                    
+                    if (lines.length > 1) {
+                        // Tamamlanmış en son satırı al
+                        let latestData = lines[lines.length - 2].trim();
+                        let values = latestData.split(',');
+                        
+                        if (values.length === 3) {
+                            document.getElementById('val-tds').innerText = values[0];
+                            document.getElementById('val-turb').innerText = values[1];
+                            
+                            // Seviye sensörü pull-up veya pull-down durumuna göre mantığı tersine çevirebilirsiniz
+                            let levelState = values[2] === "1" ? "Su Var" : "Su Yok";
+                            document.getElementById('val-level').innerText = levelState;
+                        }
+                        
+                        // İşlenmemiş kısmı buffera geri at
+                        buffer = lines[lines.length - 1]; 
+                    }
+                }
+            } catch (error) {
+                console.error("Veri Okuma Hatası:", error);
+            } finally {
+                reader.releaseLock();
+            }
+        }
     }
-    if (serialPort) {
-      await serialPort.close();
-      serialPort = null;
-    }
-  } catch(e) {
-    addLog('warn', `[SERIAL] Kapatma hatası: ${e.message}`);
-  }
-
-  isConnected = false;
-  document.getElementById('connectBtn').textContent = 'Bağlan / HC06';
-  document.getElementById('connectBtn').classList.remove('connected');
-  setStatus('', 'Bağlantı kesildi.');
-  addLog('warn', '[SERIAL] Bağlantı sonlandırıldı.');
-}
-
-function parseData(raw) {
-  addLog('recv', `[RX] ${raw}`);
-
-  // Sensör formatı: TDS:xxx,PH:x.xx,BULANIK:xxx
-  if (raw.startsWith('TDS:')) {
-    const parts = {};
-    raw.split(',').forEach(p => {
-      const [k, v] = p.split(':');
-      if (k && v !== undefined) parts[k.trim()] = parseFloat(v);
-    });
-
-    if (!isNaN(parts.TDS))     updateCard('tds',     parts.TDS,     v => v > 500 ? 'warn' : 'ok');
-    if (!isNaN(parts.PH))      updateCard('ph',      parts.PH,      v => (v < 6.5 || v > 8.5) ? 'warn' : 'ok');
-    if (!isNaN(parts.BULANIK)) updateCard('bulanik', parts.BULANIK, v => v > 100 ? 'warn' : 'ok');
-  }
-
-  // Durum yanıtları: SERVO1:ACIK vb.
-  if (raw.startsWith('SERVO1:')) {
-    const s = raw.split(':')[1];
-    updateCmdState('btn-kirli', 'st-kirli', s);
-  }
-  if (raw.startsWith('SERVO2:')) {
-    const s = raw.split(':')[1];
-    updateCmdState('btn-elektrik', 'st-elektrik', s);
-  }
-  if (raw.startsWith('MOTOR:')) {
-    const s = raw.split(':')[1];
-    updateCmdState('btn-depo', 'st-depo', s);
-  }
-
-  // Seviye sensörü: SEVIYE:ACIK (su var/dolu) veya SEVIYE:KAPALI (su yok)
-  if (raw.startsWith('SEVIYE:')) {
-    const s = raw.split(':')[1];
-    updateStatusCard('seviye', s);
-  }
-
-  // Elektrik algılama (D12): ELEKTRIK:ACIK / ELEKTRIK:KAPALI
-  if (raw.startsWith('ELEKTRIK:')) {
-    const s = raw.split(':')[1];
-    updateStatusCard('elektrik', s);
-  }
-}
-
-function updateStatusCard(id, state) {
-  const pill = document.getElementById(`val-${id}`);
-  const txt  = document.getElementById(`text-${id}`);
-  const upd  = document.getElementById(`upd-${id}`);
-
-  const active = state === 'ACIK';
-  pill.classList.remove('active', 'inactive');
-  pill.classList.add(active ? 'active' : 'inactive');
-  txt.textContent = active ? 'AÇIK' : 'KAPALI';
-  upd.textContent = 'Son: ' + new Date().toLocaleTimeString('tr-TR');
-}
-
-function updateCard(id, value, colorFn) {
-  const valEl = document.getElementById(`val-${id}`);
-  const card  = document.getElementById(`card-${id}`);
-  const upd   = document.getElementById(`upd-${id}`);
-
-  valEl.textContent = value % 1 === 0 ? value.toFixed(0) : value.toFixed(2);
-  valEl.className   = 'sensor-value ' + colorFn(value);
-  upd.textContent   = 'Son: ' + new Date().toLocaleTimeString('tr-TR');
-
-  // Flash animasyonu
-  card.classList.add('updated');
-  setTimeout(() => card.classList.remove('updated'), 1200);
-}
-
-function updateCmdState(btnId, stId, state) {
-  const active = state === 'ACIK';
-  cmdState[btnId] = active;
-  document.getElementById(btnId).classList.toggle('active', active);
-  document.getElementById(stId).textContent = `— ${state}`;
-}
-
-// ─── KOMUT GÖNDER ───
-async function sendCommand(cmd, btnId) {
-  if (!isConnected || !writer) {
-    addLog('warn', `[TX] Bağlantı yok — "${cmd}" gönderilemedi.`);
-    return;
-  }
-  try {
-    const encoder = new TextEncoder();
-    await writer.write(encoder.encode(cmd + '\n'));
-    addLog('send', `[TX] Gönderildi → ${cmd}`);
-  } catch(e) {
-    addLog('warn', `[TX] Gönderme hatası: ${e.message}`);
-  }
-}
-
-// ─── UI YARDIMCILARI ───
-function setStatus(type, msg) {
-  const bar = document.getElementById('statusBar');
-  const txt = document.getElementById('statusText');
-  bar.className = 'status-bar ' + type;
-  txt.textContent = msg;
-}
-
-function addLog(type, msg) {
-  const box  = document.getElementById('logBox');
-  const line = document.createElement('div');
-  line.className = `log-line ${type}`;
-  const ts = new Date().toLocaleTimeString('tr-TR');
-  line.textContent = `${ts}  ${msg}`;
-  box.appendChild(line);
-  box.scrollTop = box.scrollHeight;
-  // Max 200 satır
-  while (box.children.length > 200) box.removeChild(box.firstChild);
-}
 </script>
+
 </body>
 </html>
