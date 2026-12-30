@@ -3,256 +3,62 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AQUAMONITOR — TechnoGuy</title>
+<title>AQUAMONITOR — ElSauron</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap');
-
-:root {
-  --bg:      #ffffff;
-  --surface: #fff5f5;
-  --border:  #ffd6d6;
-  --accent:  #e02020;
-  --accent2: #b30000;
-  --warn:    #ff4d4d;
-  --ok:      #b30000;
-  --text:    #3a0a0a;
-  --muted:   #b88a8a;
-  --white:   #1a0000;
-}
-
+:root{--bg:#ffffff;--surface:#fff5f5;--border:#ffd6d6;--accent:#e02020;--accent2:#b30000;--warn:#ff4d4d;--ok:#b30000;--text:#3a0a0a;--muted:#b88a8a;--white:#1a0000}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-
-body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:'Orbitron',sans-serif;
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-}
-
-/* HEADER */
-header{
-  padding:18px 32px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px;
-  border-bottom:2px solid var(--border);
-  position:sticky;top:0;
-  background:rgba(255,255,255,0.95);
-  backdrop-filter:blur(8px);
-  z-index:100;
-}
-.logo{
-  font-family:'Share Tech Mono',monospace;
-  font-size:1rem;font-weight:700;
-  color:var(--accent);
-  letter-spacing:0.1em;
-  display:flex;align-items:center;flex-wrap:wrap;gap:10px;
-}
-.logo-dot{
-  width:9px;height:9px;border-radius:50%;
-  background:var(--accent);
-  box-shadow:0 0 8px var(--accent);
-  animation:pulse 2s ease-in-out infinite;
-  flex-shrink:0;
-}
+body{background:var(--bg);color:var(--text);font-family:'Orbitron',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{padding:18px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:2px solid var(--border);position:sticky;top:0;background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);z-index:100}
+.logo{font-family:'Share Tech Mono',monospace;font-size:1rem;font-weight:700;color:var(--accent);letter-spacing:0.1em;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 2s ease-in-out infinite;flex-shrink:0}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
-.logo-credits{
-  font-size:0.68rem;font-weight:400;
-  color:var(--muted);
-  border-left:1px solid var(--border);
-  padding-left:10px;letter-spacing:0.03em;
-  font-family:'Share Tech Mono',monospace;
-}
-.connect-btn{
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.78rem;padding:9px 20px;
-  border-radius:6px;border:2px solid var(--accent);
-  background:transparent;color:var(--accent);
-  cursor:pointer;letter-spacing:0.06em;
-  transition:background .2s,color .2s,box-shadow .2s;
-}
+.logo-credits{font-size:0.68rem;font-weight:400;color:var(--muted);border-left:1px solid var(--border);padding-left:10px;letter-spacing:0.03em}
+.connect-btn{font-family:'Share Tech Mono',monospace;font-size:0.78rem;padding:9px 20px;border-radius:6px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;letter-spacing:0.06em;transition:background .2s,color .2s,box-shadow .2s}
 .connect-btn:hover{background:var(--accent);color:#fff;box-shadow:0 0 18px rgba(224,32,32,.3)}
-.connect-btn.connected{border-color:var(--ok);color:var(--ok)}
-.connect-btn.connected:hover{background:var(--ok);color:#fff}
-
-/* STATUS BAR */
-.status-bar{
-  padding:7px 32px;
-  background:var(--surface);
-  border-bottom:1px solid var(--border);
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.7rem;color:var(--muted);
-  display:flex;align-items:center;gap:8px;
-}
-.status-bar .ind{
-  width:7px;height:7px;border-radius:50%;
-  background:var(--muted);flex-shrink:0;
-  transition:background .3s;
-}
+.status-bar{padding:7px 32px;background:var(--surface);border-bottom:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.status-bar .ind{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
 .status-bar.live .ind{background:var(--ok);box-shadow:0 0 6px var(--ok)}
 .status-bar.live{color:var(--ok)}
 .status-bar.error .ind{background:var(--warn)}
 .status-bar.error{color:var(--warn)}
-
-/* MAIN */
 main{flex:1;padding:36px 32px;max-width:1100px;width:100%;margin:0 auto}
-
-.section-label{
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.65rem;color:var(--muted);
-  letter-spacing:.14em;text-transform:uppercase;
-  margin-bottom:14px;padding-left:2px;
-}
-
-/* SENSOR GRID */
-.sensor-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
-  gap:16px;margin-bottom:44px;
-}
-.sensor-card{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:22px 20px 18px;
-  position:relative;overflow:hidden;
-  transition:border-color .3s;
-}
-.sensor-card::before{
-  content:'';position:absolute;
-  top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,var(--accent2),var(--accent));
-  opacity:0;transition:opacity .4s;
-}
+.section-label{font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px;padding-left:2px}
+.sensor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:44px}
+.sensor-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 20px 18px;position:relative;overflow:hidden}
+.sensor-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));opacity:0;transition:opacity .4s}
 .sensor-card.updated::before{opacity:1}
-.sensor-name{
-  font-size:0.65rem;color:var(--muted);
-  font-family:'Share Tech Mono',monospace;
-  letter-spacing:.1em;text-transform:uppercase;
-  margin-bottom:8px;
-}
-.sensor-value{
-  font-family:'Share Tech Mono',monospace;
-  font-size:2.4rem;font-weight:700;
-  color:var(--white);line-height:1;
-  transition:color .3s;
-}
+.sensor-name{font-size:0.65rem;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.sensor-value{font-family:'Share Tech Mono',monospace;font-size:2.4rem;font-weight:700;color:var(--white);line-height:1}
 .sensor-value.warn{color:var(--warn)}
 .sensor-value.ok{color:var(--ok)}
-.sensor-unit{
-  font-family:'Orbitron',sans-serif;
-  font-size:0.75rem;color:var(--muted);margin-top:4px;
-}
-.last-update{
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.62rem;color:var(--muted);margin-top:6px;
-}
-
-/* STATUS CARD (Seviye) */
-.status-pill{
-  display:inline-flex;align-items:center;gap:10px;
-  font-family:'Share Tech Mono',monospace;
-  font-size:1.1rem;font-weight:700;
-  color:var(--muted);padding:6px 0;
-}
-.status-dot{
-  width:14px;height:14px;border-radius:50%;
-  background:var(--muted);flex-shrink:0;
-  transition:background .3s,box-shadow .3s;
-}
+.sensor-unit{font-size:0.75rem;color:var(--muted);margin-top:4px}
+.last-update{font-family:'Share Tech Mono',monospace;font-size:0.62rem;color:var(--muted);margin-top:6px}
+.status-pill{display:inline-flex;align-items:center;gap:10px;font-family:'Share Tech Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--muted);padding:6px 0}
+.status-dot{width:14px;height:14px;border-radius:50%;background:var(--muted);flex-shrink:0}
 .status-pill.active{color:var(--accent2)}
-.status-pill.active .status-dot{
-  background:var(--accent2);
-  box-shadow:0 0 10px var(--accent2);
-  animation:pulse 1.5s ease-in-out infinite;
-}
+.status-pill.active .status-dot{background:var(--accent2);box-shadow:0 0 10px var(--accent2);animation:pulse 1.5s ease-in-out infinite}
 .status-pill.inactive{color:var(--ok)}
 .status-pill.inactive .status-dot{background:var(--border)}
-
-/* COMMAND GRID */
-.command-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
-  gap:14px;margin-bottom:44px;
-}
-.cmd-btn{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:20px 18px;cursor:pointer;
-  text-align:left;
-  transition:border-color .2s,background .2s,transform .1s;
-  display:flex;flex-direction:column;gap:7px;
-}
-.cmd-btn:hover{
-  border-color:var(--accent);
-  background:rgba(224,32,32,.05);
-  transform:translateY(-1px);
-}
-.cmd-btn:active{transform:translateY(0)}
+.command-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:44px}
+.cmd-btn{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 18px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:7px}
+.cmd-btn:hover{border-color:var(--accent);background:rgba(224,32,32,.05)}
 .cmd-btn.active{border-color:var(--ok);background:rgba(179,0,0,.06)}
 .cmd-icon{font-size:1.4rem;line-height:1}
-.cmd-label{
-  font-family:'Orbitron',sans-serif;
-  font-size:0.95rem;font-weight:600;color:var(--white);
-}
+.cmd-label{font-family:'Orbitron',sans-serif;font-size:0.95rem;font-weight:600;color:var(--white)}
 .cmd-desc{font-size:0.7rem;color:var(--muted);line-height:1.4;font-family:'Share Tech Mono',monospace}
-.cmd-status{
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.62rem;color:var(--muted);margin-top:2px;
-}
+.cmd-status{font-family:'Share Tech Mono',monospace;font-size:0.62rem;color:var(--muted);margin-top:2px}
 .cmd-btn.active .cmd-status{color:var(--ok)}
-
-/* LOG */
-.log-box{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:12px 16px;height:150px;
-  overflow-y:auto;
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.7rem;line-height:1.7;
-}
-.log-box::-webkit-scrollbar{width:4px}
-.log-box::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.log-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;height:150px;overflow-y:auto;font-family:'Share Tech Mono',monospace;font-size:0.7rem;line-height:1.7}
 .log-line{color:var(--muted)}
 .log-line.recv{color:var(--accent)}
 .log-line.send{color:var(--ok)}
 .log-line.warn{color:var(--warn)}
 .log-line.sys{color:#b8895a}
-
-/* FOOTER */
-footer{
-  padding:18px 32px;
-  border-top:1px solid var(--border);
-  text-align:center;
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.68rem;color:var(--muted);
-}
+footer{padding:18px 32px;border-top:1px solid var(--border);text-align:center;font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--muted)}
 footer span{color:var(--accent)}
-
-/* MOBILE */
-@media(max-width:600px){
-  header{padding:14px 16px}
-  .logo{font-size:.88rem}
-  .logo-credits{border-left:none;padding-left:0;width:100%;font-size:.6rem}
-  .connect-btn{font-size:.7rem;padding:8px 12px;width:100%}
-  main{padding:22px 16px}
-  .status-bar{padding:7px 16px}
-  footer{padding:14px 16px}
-  .sensor-grid{grid-template-columns:1fr 1fr;gap:12px}
-  .sensor-card{padding:16px 14px 12px}
-  .sensor-value{font-size:1.85rem}
-  .command-grid{grid-template-columns:1fr;gap:11px}
-  .log-box{height:120px;font-size:.66rem}
-}
-@media(max-width:360px){
-  .sensor-grid{grid-template-columns:1fr}
-}
+@media(max-width:600px){header{padding:14px 16px}.logo{font-size:.88rem}.logo-credits{border-left:none;padding-left:0;width:100%;font-size:.6rem}.connect-btn{font-size:.7rem;padding:8px 12px;width:100%}main{padding:22px 16px}.status-bar{padding:7px 16px}footer{padding:14px 16px}.sensor-grid{grid-template-columns:1fr 1fr;gap:12px}.sensor-card{padding:16px 14px 12px}.sensor-value{font-size:1.85rem}.command-grid{grid-template-columns:1fr;gap:11px}.log-box{height:120px;font-size:.66rem}}
+@media(max-width:360px){.sensor-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -260,264 +66,198 @@ footer span{color:var(--accent)}
 <header>
   <div class="logo">
     <div class="logo-dot"></div>
-    <span style="text-transform:none">AQUAMONITOR</span>
+    <span>AQUAMONITOR</span>
     <span class="logo-credits">Özkan Efe · Bekir Berat · Kaan</span>
   </div>
   <button class="connect-btn" id="connectBtn" onclick="toggleConnect()">Bağlan</button>
 </header>
 
-<div class="status-bar" id="statusBar">
-  <div class="ind"></div>
-  <span id="statusText">Bağlantı bekleniyor...</span>
-</div>
+<div class="status-bar" id="statusBar"><div class="ind"></div><span id="statusText">Bağlantı bekleniyor...</span></div>
 
 <main>
-
   <div class="section-label">Sensör Verileri</div>
   <div class="sensor-grid">
-
     <div class="sensor-card" id="card-tds">
       <div class="sensor-name">TDS</div>
       <div class="sensor-value" id="val-tds">—</div>
       <div class="sensor-unit">ppm · Çözünmüş Katı</div>
       <div class="last-update" id="upd-tds">Güncellenmedi</div>
     </div>
-
     <div class="sensor-card" id="card-bulanik">
       <div class="sensor-name">Bulanıklık</div>
       <div class="sensor-value" id="val-bulanik">—</div>
       <div class="sensor-unit">NTU · Berraklık</div>
       <div class="last-update" id="upd-bulanik">Güncellenmedi</div>
     </div>
-
-    <div class="sensor-card" id="card-seviye">
+    <div class="sensor-card">
       <div class="sensor-name">Su Seviyesi</div>
-      <div class="status-pill" id="val-seviye">
-        <span class="status-dot"></span>
-        <span id="text-seviye">Bekleniyor</span>
-      </div>
+      <div class="status-pill" id="val-seviye"><span class="status-dot"></span><span id="text-seviye">Bekleniyor</span></div>
       <div class="sensor-unit">Seviye Sensörü</div>
       <div class="last-update" id="upd-seviye">Güncellenmedi</div>
     </div>
-
   </div>
 
   <div class="section-label">Komut Gönder</div>
   <div class="command-grid">
-
-    <button class="cmd-btn" id="btn-kirli" onclick="handleAction('kirli', 'E', 'F')">
-      <div class="cmd-icon">🚰</div>
-      <div class="cmd-label">Kirli Su</div>
-      <div class="cmd-desc">Servo1 · D9 · Vana</div>
-      <div class="cmd-status" id="st-kirli">— KAPALI</div>
-    </button>
-
-    <button class="cmd-btn" id="btn-elektrik" onclick="handleAction('elektrik', 'G', 'H')">
-      <div class="cmd-icon">⚡</div>
-      <div class="cmd-label">Elektrik</div>
-      <div class="cmd-desc">Servo2 · D10 · Kol</div>
-      <div class="cmd-status" id="st-elektrik">— KAPALI</div>
-    </button>
-
-    <button class="cmd-btn" id="btn-motor1" onclick="handleAction('motor1', 'A', 'B')">
-      <div class="cmd-icon">💧</div>
-      <div class="cmd-label">Su Motoru 1</div>
-      <div class="cmd-desc">Röle1 · D8 · Pompa</div>
-      <div class="cmd-status" id="st-motor1">— KAPALI</div>
-    </button>
-
-    <button class="cmd-btn" id="btn-motor2" onclick="handleAction('motor2', 'C', 'D')">
-      <div class="cmd-icon">🌊</div>
-      <div class="cmd-label">Su Motoru 2</div>
-      <div class="cmd-desc">Röle2 · D7 · Pompa</div>
-      <div class="cmd-status" id="st-motor2">— KAPALI</div>
-    </button>
-
+    <button class="cmd-btn" id="btn-kirli" onclick="handleAction('kirli','E','F')"><div class="cmd-icon">🚰</div><div class="cmd-label">Kirli Su</div><div class="cmd-desc">Servo1 · D9 · Vana</div><div class="cmd-status" id="st-kirli">— KAPALI</div></button>
+    <button class="cmd-btn" id="btn-elektrik" onclick="handleAction('elektrik','G','H')"><div class="cmd-icon">⚡</div><div class="cmd-label">Elektrik</div><div class="cmd-desc">Servo2 · D10 · Kol</div><div class="cmd-status" id="st-elektrik">— KAPALI</div></button>
+    <button class="cmd-btn" id="btn-motor1" onclick="handleAction('motor1','A','B')"><div class="cmd-icon">💧</div><div class="cmd-label">Su Motoru 1</div><div class="cmd-desc">Röle1 · D8 · Pompa</div><div class="cmd-status" id="st-motor1">— KAPALI</div></button>
+    <button class="cmd-btn" id="btn-motor2" onclick="handleAction('motor2','C','D')"><div class="cmd-icon">🌊</div><div class="cmd-label">Su Motoru 2</div><div class="cmd-desc">Röle2 · D7 · Pompa</div><div class="cmd-status" id="st-motor2">— KAPALI</div></button>
   </div>
 
   <div class="section-label">İletişim Kaydı</div>
-  <div class="log-box" id="logBox">
-    <div class="log-line sys">[SYS] AQUAMONITOR hazır. HC06'yı eşleştir, "Bağlan" butonuna tıkla ve Outgoing COM portunu seç.</div>
-  </div>
-
+  <div class="log-box" id="logBox"><div class="log-line sys">[SYS] HC-06'yı eşleştir, "Bağlan"a tıkla ve HC-06 portunu seç.</div></div>
 </main>
 
-<footer>Developed by <span>TechnoGuy</span></footer>
+<footer>Developed by <span>ElSauron</span></footer>
 
 <script>
-// ─────────────────────────────────────────────
-// WEB SERIAL API — HC06 
-// Mevcut çalışan Arduino Kodu ile uyumlu hale getirildi.
-// ─────────────────────────────────────────────
+// Web Serial API — HC-06 (9600 baud)
+// Satır formatı: tds,bulaniklik,seviye,role1,role2,servo1,servo2
+const ORDER = ['motor1','motor2','kirli','elektrik'];
+const states = {kirli:false, elektrik:false, motor1:false, motor2:false};
+let port=null, reader=null, writer=null, readDone=null;
+let isConnected=false, closing=false, rxBuffer='', lastData=0;
+const $ = id => document.getElementById(id);
 
-let port        = null;
-let writer      = null;
-let readAbort   = false;
-let isConnected = false;
-let rxBuffer    = '';
-
-// Butonların Açık/Kapalı durumlarını tutan bellek
-let states = {
-  'kirli': false,
-  'elektrik': false,
-  'motor1': false,
-  'motor2': false
-};
-
-async function toggleConnect(){
-  isConnected ? await disconnect() : await connectSerial();
-}
+async function toggleConnect(){ isConnected ? await disconnect() : await connectSerial(); }
 
 async function connectSerial(){
   if(!('serial' in navigator)){
-    setStatus('error','Web Serial desteklenmiyor — Chrome/Edge kullan.');
-    addLog('warn','[SYS] Web Serial API bulunamadı.');
+    setStatus('error','Web Serial desteklenmiyor — güncel Chrome/Edge kullan.');
     return;
   }
-  addLog('sys','[SYS] Port seçimi açılıyor...');
   try{
     port = await navigator.serial.requestPort();
     await port.open({baudRate:9600});
     writer = port.writable.getWriter();
-    isConnected = true; readAbort = false;
-    setStatus('live','HC06 Bağlı — 9600 baud');
-    document.getElementById('connectBtn').textContent='Bağlantıyı Kes';
-    document.getElementById('connectBtn').classList.add('connected');
-    addLog('send','[SYS] Bağlantı kuruldu.');
-    readLoop();
+    isConnected=true; closing=false; rxBuffer=''; lastData=Date.now();
+    $('connectBtn').textContent='Bağlantıyı Kes';
+    setStatus('','Port açıldı, veri bekleniyor...');
+    readDone = readLoop();
   }catch(e){
-    addLog('warn',`[SYS] Hata: ${e.message}`);
-    setStatus('error',`Bağlantı başarısız: ${e.message}`);
+    port=null;
+    addLog('warn','[SYS] Hata: '+e.message);
+    setStatus('error','Bağlantı başarısız: '+e.message);
   }
 }
 
 async function readLoop(){
-  const dec = new TextDecoder();
-  const reader = port.readable.getReader();
+  const dec=new TextDecoder();
+  reader=port.readable.getReader();
   try{
-    while(!readAbort){
-      const{value,done}=await reader.read();
+    while(true){
+      const {value,done}=await reader.read();
       if(done) break;
-      if(value){
-        rxBuffer += dec.decode(value);
-        let idx;
-        while((idx=rxBuffer.indexOf('\n'))!==-1){
-          const line=rxBuffer.slice(0,idx).trim();
-          rxBuffer=rxBuffer.slice(idx+1);
-          if(line) parseData(line);
-        }
+      rxBuffer+=dec.decode(value,{stream:true});
+      let i;
+      while((i=rxBuffer.indexOf('\n'))!==-1){
+        const line=rxBuffer.slice(0,i).trim();
+        rxBuffer=rxBuffer.slice(i+1);
+        if(line) parseData(line);
       }
     }
   }catch(e){
-    addLog('warn',`[RX] Okuma hatası: ${e.message}`);
+    addLog('warn','[RX] Okuma hatası: '+e.message);
   }finally{
-    try{reader.releaseLock();}catch(_){}
+    reader.releaseLock();
+    if(!closing) setTimeout(disconnect,0);
   }
 }
 
 async function disconnect(){
-  readAbort=true;
+  if(!isConnected) return;
+  isConnected=false; closing=true;
   try{
-    if(writer){await writer.close();writer=null;}
-    if(port){await port.close();port=null;}
-  }catch(e){addLog('warn',`[SYS] Kapama hatası: ${e.message}`);}
-  isConnected=false;
-  document.getElementById('connectBtn').textContent='Bağlan';
-  document.getElementById('connectBtn').classList.remove('connected');
+    await reader.cancel().catch(()=>{});
+    await readDone;
+    writer.releaseLock();
+    await port.close();
+  }catch(e){ addLog('warn','[SYS] Kapama hatası: '+e.message); }
+  port=writer=reader=null;
+  $('connectBtn').textContent='Bağlan';
   setStatus('','Bağlantı kesildi.');
-  addLog('warn','[SYS] Bağlantı sonlandırıldı.');
 }
 
-// ─── VERİ İŞLE (Mevcut Arduino Koduna Uyarlandı: TDS,Bulaniklik,Seviye) ───
-function parseData(raw){
-  addLog('recv',`[RX] ${raw}`);
-  
-  // Gelen veriyi virgüllerden böl (Örn: "245,12,1")
-  let values = raw.split(',');
-  
-  if(values.length === 3) {
-    let tds = parseFloat(values[0]);
-    let bulanik = parseFloat(values[1]);
-    let seviye = values[2].trim() === "1" ? 'ACIK' : 'KAPALI';
-
-    if(!isNaN(tds)) updateCard('tds', tds, v=>v>500?'warn':'ok');
-    if(!isNaN(bulanik)) updateCard('bulanik', bulanik, v=>v>100?'warn':'ok');
-    updateSeviye(seviye);
-  }
+// Ham ADC (0-1023) -> volt -> fiziksel birim
+const toVolt = raw => raw*5.0/1024;
+function toPpm(raw){
+  const v=toVolt(raw); // 25°C varsayımı
+  return (133.42*v*v*v - 255.86*v*v + 857.39*v)*0.5;
+}
+function toNtu(raw){
+  const v=toVolt(raw);
+  if(v>=4.2) return 0;
+  if(v<2.5) return 3000;
+  return Math.max(0,-1120.4*v*v + 5742.3*v - 4352.9);
 }
 
-// ─── KOMUT GÖNDER VE ARAYÜZÜ GÜNCELLE ───
-async function handleAction(id, cmdOn, cmdOff) {
-  // Durumu tersine çevir (Açıksa kapat, kapalıysa aç)
-  states[id] = !states[id]; 
-  
-  // Yeni duruma göre harf komutunu seç (Örn: 'A' veya 'B')
-  let cmd = states[id] ? cmdOn : cmdOff; 
-  
-  // Arduino'ya gönder
-  await sendCommand(cmd);
-  
-  // HTML'deki buton renklerini ve yazılarını güncelle
-  updateCmd('btn-' + id, 'st-' + id, states[id] ? 'ACIK' : 'KAPALI');
+function parseData(line){
+  const p=line.split(',').map(s=>s.trim());
+  if((p.length!==3 && p.length!==7) || !p.every(s=>/^\d+$/.test(s))) return;
+  const n=p.map(Number);
+  if(n[0]>1023 || n[1]>1023) return;
+  lastData=Date.now();
+  addLog('recv','[RX] '+line);
+  setStatus('live','HC-06 bağlı — veri geliyor');
+  updateCard('tds',toPpm(n[0]),500,toVolt(n[0]));
+  updateCard('bulanik',toNtu(n[1]),100,toVolt(n[1]));
+  updateSeviye(n[2]===1);
+  if(n.length===7) ORDER.forEach((id,i)=>setState(id,n[3+i]===1));
 }
 
-async function sendCommand(cmd){
-  if(!isConnected||!writer){
-    addLog('warn',`[TX] Bağlantı yok — Komut gönderilemedi.`);
-    return;
-  }
+// Buton durumu karttan gelen veriyle güncellenir
+async function handleAction(id,cmdOn,cmdOff){
+  if(!isConnected){ addLog('warn','[TX] Bağlantı yok.'); return; }
+  const cmd=states[id]?cmdOff:cmdOn;
   try{
     await writer.write(new TextEncoder().encode(cmd));
-    addLog('send',`[TX] Gönderildi → ${cmd}`);
-  }catch(e){
-    addLog('warn',`[TX] Hata: ${e.message}`);
-  }
+    addLog('send','[TX] Gönderildi → '+cmd);
+  }catch(e){ addLog('warn','[TX] Hata: '+e.message); }
 }
 
-// ─── UI GÜNCELLEMELERİ ───
-function updateCard(id,val,colorFn){
-  const el=document.getElementById(`val-${id}`);
-  const card=document.getElementById(`card-${id}`);
-  const upd=document.getElementById(`upd-${id}`);
-  el.textContent=val%1===0?val.toFixed(0):val.toFixed(1);
-  el.className='sensor-value '+colorFn(val);
-  upd.textContent='Son: '+new Date().toLocaleTimeString('tr-TR');
+function setState(id,on){
+  states[id]=on;
+  $('btn-'+id).classList.toggle('active',on);
+  $('st-'+id).textContent='— '+(on?'ACIK':'KAPALI');
+}
+
+function stamp(volt){
+  return 'Son: '+new Date().toLocaleTimeString('tr-TR')+(volt===undefined?'':' · '+volt.toFixed(2)+' V');
+}
+
+function updateCard(id,val,limit,volt){
+  const el=$('val-'+id), card=$('card-'+id);
+  el.textContent=val.toFixed(0);
+  el.className='sensor-value '+(val>limit?'warn':'ok');
+  $('upd-'+id).textContent=stamp(volt);
   card.classList.add('updated');
-  setTimeout(()=>card.classList.remove('updated'),1200);
+  setTimeout(()=>card.classList.remove('updated'),600);
 }
 
-function updateSeviye(durum){
-  const pill=document.getElementById('val-seviye');
-  const txt=document.getElementById('text-seviye');
-  const upd=document.getElementById('upd-seviye');
-  const aktif=durum==='ACIK';
-  pill.classList.remove('active','inactive');
-  pill.classList.add(aktif?'active':'inactive');
-  txt.textContent=aktif?'DOLU':'BOŞ';
-  upd.textContent='Son: '+new Date().toLocaleTimeString('tr-TR');
-}
-
-function updateCmd(btnId,stId,durum){
-  const aktif=durum==='ACIK';
-  document.getElementById(btnId).classList.toggle('active',aktif);
-  document.getElementById(stId).textContent='— '+durum;
+function updateSeviye(dolu){
+  $('val-seviye').className='status-pill '+(dolu?'active':'inactive');
+  $('text-seviye').textContent=dolu?'DOLU':'BOŞ';
+  $('upd-seviye').textContent=stamp();
 }
 
 function setStatus(type,msg){
-  const bar=document.getElementById('statusBar');
-  bar.className='status-bar '+type;
-  document.getElementById('statusText').textContent=msg;
+  $('statusBar').className='status-bar '+type;
+  $('statusText').textContent=msg;
 }
 
 function addLog(type,msg){
-  const box=document.getElementById('logBox');
-  const el=document.createElement('div');
-  el.className=`log-line ${type}`;
+  const box=$('logBox'), el=document.createElement('div');
+  el.className='log-line '+type;
   el.textContent=new Date().toLocaleTimeString('tr-TR')+'  '+msg;
   box.appendChild(el);
-  box.scrollTop=box.scrollHeight;
   while(box.children.length>200) box.removeChild(box.firstChild);
+  box.scrollTop=box.scrollHeight;
 }
+
+setInterval(()=>{
+  if(isConnected && Date.now()-lastData>3000) setStatus('error','HC-06\'dan 3 saniyedir veri gelmiyor.');
+},1000);
 </script>
 </body>
 </html>
